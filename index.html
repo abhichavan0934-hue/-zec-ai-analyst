@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.webmanifest">
+<title>ZEC AI Analyst</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef3ff;font:15px system-ui}
+header{padding:17px;background:#111d30;border-bottom:1px solid #26364d;position:sticky;top:0;z-index:2}
+h1{font-size:20px;margin:0 0 4px}.muted,.label{color:#9aabc4}.label{font-size:12px}
+.wrap{padding:12px;max-width:760px;margin:auto}.card{background:#142238;border:1px solid #263a56;border-radius:14px;padding:13px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.price{font-size:30px;font-weight:800;margin:7px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.value{font-size:17px;font-weight:700;margin-top:4px}
+.good{color:#47d7a0}.bad{color:#ff7777}.warn{color:#ffd166}
+button,select{background:#294b78;color:white;border:0;border-radius:10px;padding:10px;font:inherit}
+select{width:100%;margin-top:7px}button{cursor:pointer}.coinlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.coin{padding:10px;border-radius:10px;background:#1b2d46;border:1px solid #2b4260;text-align:left;color:#eef3ff}
+.coin.active{border-color:#47d7a0;background:#193b3b}.coin b{display:block}.coin small{color:#9aabc4}
+ul{padding-left:19px;margin-bottom:0}li{margin:7px 0}.foot{font-size:12px;line-height:1.5;color:#9aabc4}
+</style></head>
+<body>
+<header><div class="row"><div><h1>📊 ZEC AI ANALYST</h1><small class="muted">Top 10 Crypto + ZEC · Analysis only</small></div><span id="status" class="warn">Connecting…</span></div></header>
+<main class="wrap">
+<section class="card"><div class="row"><b>Top 10 Coins by Market Cap</b><button onclick="loadTop()">Refresh</button></div>
+<div class="foot">CoinGecko market-cap ranking · Binance Futures data where available</div><div id="coins" class="coinlist">Top coins loading…</div></section>
+<section class="card"><div class="label" id="selectedName">SELECTED MARKET</div><div class="price" id="price">--</div>
+<div class="row"><span id="change" class="muted">24h --</span><span id="updated" class="muted">Waiting…</span></div></section>
+<div class="grid">
+ <div class="card"><div class="label">AI VIEW</div><div id="signal" class="value warn">WAIT</div><div id="reason" class="muted">Waiting for candles</div></div>
+ <div class="card"><div class="label">24H BASE VOLUME</div><div id="volume" class="value">--</div></div>
+ <div class="card"><div class="label">RSI (15M)</div><div id="rsi" class="value">--</div></div>
+ <div class="card"><div class="label">EMA 50 / 200 (1H)</div><div id="ema" class="value">--</div></div>
+</div>
+<section class="card"><b>Indicative trade plan</b><div class="grid" style="margin-top:10px">
+<div><div class="label">Entry reference</div><div id="entry" class="value">--</div></div>
+<div><div class="label">Stop loss</div><div id="sl" class="value">--</div></div>
+<div><div class="label">Target 1</div><div id="tp1" class="value">--</div></div>
+<div><div class="label">Target 2</div><div id="tp2" class="value">--</div></div></div>
+<p class="foot">ATR आधारित अंदाजे पातळ्या. निश्चित ट्रेड सिग्नल किंवा नफ्याची हमी नाही.</p></section>
+<section class="card"><b>Multi-timeframe Analysis</b><ul id="checks"><li>Loading…</li></ul></section>
+<section class="card"><b>News & Market Sentiment</b><p class="muted">या आवृत्तीत live news provider जोडलेला नाही. News API/RSS जोडल्यावरच news alerts उपलब्ध होतील.</p></section>
+<section class="card"><div class="row"><b>Refresh interval</b><b class="good">60 seconds</b></div><p class="foot">App उघडे असताना दर 1 मिनिटाने refresh. Background alerts अजून उपलब्ध नाहीत.</p></section>
+<p class="foot">फक्त सार्वजनिक market data. कोणतेही ऑर्डर प्लेसिंग नाही, API keys नाहीत. Futures trading मध्ये मोठा धोका असतो. स्वतःची पुष्टी आणि risk limits वापरा.</p>
+</main>
+<script>
+const fapi='https://fapi.binance.com/fapi/v1';
+const knownMap={bitcoin:'BTCUSDT',ethereum:'ETHUSDT',tether:'',binancecoin:'BNBUSDT',ripple:'XRPUSDT',solana:'SOLUSDT','usd-coin':'',tron:'TRXUSDT',dogecoin:'DOGEUSDT',cardano:'ADAUSDT','bitcoin-cash':'BCHUSDT',chainlink:'LINKUSDT',zcash:'ZECUSDT'};
+let selected={id:'zcash',symbol:'ZEC',name:'Zcash',pair:'ZECUSDT'},available=new Map();
+const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:5});
+async function get(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function loadTop(){
+ const el=document.getElementById('coins');el.textContent='Loading market-cap list…';
+ try{
+  const [top,tickers]=await Promise.all([
+   get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false'),
+   get(fapi+'/ticker/24hr')
+  ]);
+  available=new Map(tickers.map(t=>[t.symbol,t]));
+  const items=top.map(c=>({id:c.id,symbol:c.symbol.toUpperCase(),name:c.name,pair:knownMap[c.id]||c.symbol.toUpperCase()+'USDT'}))
+    .filter(c=>c.pair && available.has(c.pair));
+  if(!items.some(x=>x.pair==='ZECUSDT'))items.push({id:'zcash',symbol:'ZEC',name:'Zcash',pair:'ZECUSDT'});
+  el.innerHTML='';
+  items.forEach(c=>{
+   const t=available.get(c.pair),b=document.createElement('button');b.className='coin'+(selected.pair===c.pair?' active':'');
+   b.innerHTML='<b>'+c.symbol+' · '+c.name+'</b><small>'+(t?'$'+fmt(t.lastPrice)+' · '+Number(t.priceChangePercent).toFixed(2)+'%':'Market data unavailable')+'</small>';
+   b.onclick=()=>{selected=c;renderCoins(items);refreshAnalysis()};el.appendChild(b);
+  });
+  renderCoins(items);
+ }catch(e){el.textContent='Top 10 ranking unavailable: '+e.message+'. ZEC analysis can still be attempted.';available=new Map()}
+}
+function renderCoins(items){const el=document.getElementById('coins');el.innerHTML='';items.forEach(c=>{const t=available.get(c.pair),b=document.createElement('button');b.className='coin'+(selected.pair===c.pair?' active':'');b.innerHTML='<b>'+c.symbol+' · '+c.name+'</b><small>'+(t?'$'+fmt(t.lastPrice)+' · '+Number(t.priceChangePercent).toFixed(2)+'%':'No Binance Futures pair')+'</small>';b.onclick=()=>{selected=c;renderCoins(items);refreshAnalysis()};el.appendChild(b)})}
+function ema(a,p){if(a.length<p)return NaN;let k=2/(p+1),v=a.slice(0,p).reduce((x,y)=>x+y,0)/p;for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
+function rsi(a,p=14){if(a.length<p+1)return NaN;let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function atr(k,p=14){let tr=[];for(let i=1;i<k.length;i++){let h=+k[i][2],lo=+k[i][3],pc=+k[i-1][4];tr.push(Math.max(h-lo,Math.abs(h-pc),Math.abs(lo-pc)))}return tr.slice(-p).reduce((a,b)=>a+b,0)/p}
+async function refreshAnalysis(){
+ const status=document.getElementById('status');status.textContent='Updating…';status.className='warn';
+ try{
+  const pair=selected.pair;
+  const [t,k1,k15,k5]=await Promise.all([
+   get(fapi+'/ticker/24hr?symbol='+pair),get(fapi+'/klines?symbol='+pair+'&interval=1h&limit=220'),
+   get(fapi+'/klines?symbol='+pair+'&interval=15m&limit=100'),get(fapi+'/klines?symbol='+pair+'&interval=5m&limit=100')]);
+  const px=+t.lastPrice,ch=+t.priceChangePercent,c1=k1.map(x=>+x[4]),c15=k15.map(x=>+x[4]),c5=k5.map(x=>+x[4]),e50=ema(c1,50),e200=ema(c1,200),rv=rsi(c15),a=atr(k15);
+  document.getElementById('selectedName').textContent=selected.name.toUpperCase()+' / USDT · LIVE PRICE';
+  document.getElementById('price').textContent='$'+fmt(px);
+  const ce=document.getElementById('change');ce.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'% · 24h';ce.className=ch>=0?'good':'bad';
+  document.getElementById('volume').textContent=fmt(+t.volume);
+  document.getElementById('rsi').textContent=rv.toFixed(1);
+  document.getElementById('ema').textContent=fmt(e50)+' / '+fmt(e200);
+  const trend=e50>e200?'bull':'bear',momentum=rv>52?'bull':rv<48?'bear':'neutral',mid=c15.at(-1)>ema(c15,20)?'bull':'bear',short=c5.at(-1)>ema(c5,20)?'bull':'bear';
+  let sig='WAIT',why='Timeframes पूर्णपणे जुळत नाहीत. ट्रेडची घाई करू नका.';
+  if(trend==='bull'&&momentum==='bull'&&mid==='bull'&&short==='bull'){sig='BUY BIAS';why='1H, 15M आणि 5M bullish आहेत. Pullback/retest confirmation ची वाट पाहा.'}
+  if(trend==='bear'&&momentum==='bear'&&mid==='bear'&&short==='bear'){sig='SELL BIAS';why='1H, 15M आणि 5M bearish आहेत. Retest confirmation ची वाट पाहा.'}
+  const s=document.getElementById('signal');s.textContent=sig;s.className='value '+(sig==='BUY BIAS'?'good':sig==='SELL BIAS'?'bad':'warn');document.getElementById('reason').textContent=why;
+  const dir=sig==='BUY BIAS'?1:sig==='SELL BIAS'?-1:0;
+  document.getElementById('entry').textContent=dir?'$'+fmt(px):'WAIT';document.getElementById('sl').textContent=dir?'$'+fmt(px-dir*1.5*a):'--';
+  document.getElementById('tp1').textContent=dir?'$'+fmt(px+dir*2*a):'--';document.getElementById('tp2').textContent=dir?'$'+fmt(px+dir*3*a):'--';
+  document.getElementById('checks').innerHTML=['1H EMA50/200 trend: '+trend.toUpperCase(),'15M RSI: '+rv.toFixed(1)+' ('+momentum.toUpperCase()+')','15M EMA20 direction: '+mid.toUpperCase(),'5M EMA20 direction: '+short.toUpperCase(),'15M ATR: '+fmt(a)].map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('updated').textContent='Updated '+new Date().toLocaleTimeString();status.textContent='Connected';status.className='good';
+ }catch(e){status.textContent='Data error';status.className='bad';document.getElementById('reason').textContent=e.message+' · Internet/API तपासा.'}
+}
+loadTop().then(refreshAnalysis);setInterval(()=>{loadTop();refreshAnalysis()},60000);
+</script></body></html>
