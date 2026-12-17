@@ -1,1 +1,20 @@
-{"name": "ZEC AI Analyst", "short_name": "ZEC Analyst", "start_url": "./index.html", "display": "standalone", "background_color": "#0b1220", "theme_color": "#101827", "icons": []}
+{
+  "id": "./",
+  "name": "ZEC AI Analyst Advanced",
+  "short_name": "ZEC Analyst",
+  "description": "Advanced crypto market analysis for ZEC and top coins.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09111e",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
