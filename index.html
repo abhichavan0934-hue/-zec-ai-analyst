@@ -1,102 +1,177 @@
+
 <!doctype html>
 <html lang="mr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.webmanifest">
-<title>ZEC AI Analyst</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>ZEC AI Analyst Advanced</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef3ff;font:15px system-ui}
-header{padding:17px;background:#111d30;border-bottom:1px solid #26364d;position:sticky;top:0;z-index:2}
-h1{font-size:20px;margin:0 0 4px}.muted,.label{color:#9aabc4}.label{font-size:12px}
-.wrap{padding:12px;max-width:760px;margin:auto}.card{background:#142238;border:1px solid #263a56;border-radius:14px;padding:13px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.price{font-size:30px;font-weight:800;margin:7px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.value{font-size:17px;font-weight:700;margin-top:4px}
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#09111e;color:#edf3ff;font:15px system-ui}
+header{padding:15px;background:#111d30;border-bottom:1px solid #26364d;position:sticky;top:0;z-index:3}
+h1{font-size:20px;margin:0 0 4px}.muted,.label,.foot{color:#9aabc4}
+.label{font-size:12px;letter-spacing:.35px}
+.wrap{padding:12px;max-width:780px;margin:auto}
+.card{background:#142238;border:1px solid #263a56;border-radius:14px;padding:13px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-size:30px;font-weight:800;margin:7px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.value{font-size:17px;font-weight:700;margin-top:4px}
 .good{color:#47d7a0}.bad{color:#ff7777}.warn{color:#ffd166}
-button,select{background:#294b78;color:white;border:0;border-radius:10px;padding:10px;font:inherit}
-select{width:100%;margin-top:7px}button{cursor:pointer}.coinlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+button,input{background:#294b78;color:white;border:0;border-radius:10px;padding:10px;font:inherit}
+button{cursor:pointer}input{width:100%;margin-top:6px;background:#0d192a;border:1px solid #344b69}
+.coinlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 .coin{padding:10px;border-radius:10px;background:#1b2d46;border:1px solid #2b4260;text-align:left;color:#eef3ff}
-.coin.active{border-color:#47d7a0;background:#193b3b}.coin b{display:block}.coin small{color:#9aabc4}
-ul{padding-left:19px;margin-bottom:0}li{margin:7px 0}.foot{font-size:12px;line-height:1.5;color:#9aabc4}
-</style></head>
+.coin.active{border-color:#47d7a0;background:#193b3b}
+.coin b{display:block}.coin small{color:#9aabc4}
+.foot{font-size:12px;line-height:1.5}
+ul{padding-left:19px}li{margin:7px 0}
+.pill{border-radius:20px;background:#203a58;padding:4px 9px;font-size:12px}
+.newsitem{padding:9px 0;border-bottom:1px solid #2a3c55}
+.newsitem a{color:#b8d5ff;text-decoration:none}
+</style>
+</head>
 <body>
-<header><div class="row"><div><h1>📊 ZEC AI ANALYST</h1><small class="muted">Top 10 Crypto + ZEC · Analysis only</small></div><span id="status" class="warn">Connecting…</span></div></header>
-<main class="wrap">
-<section class="card"><div class="row"><b>Top 10 Coins by Market Cap</b><button onclick="loadTop()">Refresh</button></div>
-<div class="foot">CoinGecko market-cap ranking · Binance Futures data where available</div><div id="coins" class="coinlist">Top coins loading…</div></section>
-<section class="card"><div class="label" id="selectedName">SELECTED MARKET</div><div class="price" id="price">--</div>
-<div class="row"><span id="change" class="muted">24h --</span><span id="updated" class="muted">Waiting…</span></div></section>
-<div class="grid">
- <div class="card"><div class="label">AI VIEW</div><div id="signal" class="value warn">WAIT</div><div id="reason" class="muted">Waiting for candles</div></div>
- <div class="card"><div class="label">24H BASE VOLUME</div><div id="volume" class="value">--</div></div>
- <div class="card"><div class="label">RSI (15M)</div><div id="rsi" class="value">--</div></div>
- <div class="card"><div class="label">EMA 50 / 200 (1H)</div><div id="ema" class="value">--</div></div>
+<header>
+<div class="row">
+<div><h1>📊 ZEC AI ANALYST · ADVANCED</h1>
+<small class="muted">Volume · Liquidity · Levels · Trade Plan · News</small></div>
+<span id="status" class="warn">Connecting…</span>
 </div>
-<section class="card"><b>Indicative trade plan</b><div class="grid" style="margin-top:10px">
+</header>
+<main class="wrap">
+<section class="card">
+<div class="row"><b>Top 10 Coins + ZEC</b><button onclick="loadTop()">Refresh</button></div>
+<div class="foot">CoinGecko ranking · Binance Futures public market data</div>
+<div id="coins" class="coinlist">Loading…</div>
+</section>
+<section class="card">
+<div class="label" id="marketName">SELECTED MARKET</div>
+<div class="price" id="price">--</div>
+<div class="row"><span id="change" class="muted">24h --</span><span id="updated" class="muted">Waiting…</span></div>
+</section>
+<div class="grid">
+<div class="card"><div class="label">MARKET BIAS</div><div id="signal" class="value warn">WAIT</div><div id="reason" class="muted">Waiting for candles</div></div>
+<div class="card"><div class="label">24H VOLUME</div><div id="vol24" class="value">--</div></div>
+<div class="card"><div class="label">RSI · 15M</div><div id="rsi" class="value">--</div></div>
+<div class="card"><div class="label">EMA 50 / 200 · 1H</div><div id="ema" class="value">--</div></div>
+</div>
+<section class="card">
+<b>1. Volume Spike Confirmation</b>
+<div class="grid">
+<div><div class="label">Latest closed 15M volume</div><div id="vNow" class="value">--</div></div>
+<div><div class="label">Previous 20 candle avg</div><div id="vAvg" class="value">--</div></div>
+</div>
+<div id="vResult" class="muted">--</div>
+<p class="foot">1.5x पेक्षा जास्त volume हा spike म्हणून दाखवतो. Volume एकट्याने BUY/SELL ठरत नाही.</p>
+</section>
+<section class="card">
+<b>2. Liquidity Sweep & Fake Breakout</b>
+<div class="grid">
+<div><div class="label">Recent swing high</div><div id="swingHigh" class="value">--</div></div>
+<div><div class="label">Recent swing low</div><div id="swingLow" class="value">--</div></div>
+</div>
+<div id="liquidity" class="value warn">WAIT · No clear sweep</div>
+<p id="liqExplain" class="muted">--</p>
+<p class="foot">हा wick + close आधारित अंदाज आहे. खऱ्या stop orders चे थेट मोजमाप नाही.</p>
+</section>
+<section class="card">
+<b>3. Support / Resistance Levels</b>
+<div class="grid">
+<div><div class="label">Support estimate</div><div id="support" class="value good">--</div></div>
+<div><div class="label">Resistance estimate</div><div id="resistance" class="value bad">--</div></div>
+</div>
+<div class="foot">अलीकडील 15M candles मधील swing pivots वर आधारित.</div>
+</section>
+<section class="card">
+<b>4. Smart Trade Plan · ATR + R:R</b>
+<div class="grid">
 <div><div class="label">Entry reference</div><div id="entry" class="value">--</div></div>
-<div><div class="label">Stop loss</div><div id="sl" class="value">--</div></div>
-<div><div class="label">Target 1</div><div id="tp1" class="value">--</div></div>
-<div><div class="label">Target 2</div><div id="tp2" class="value">--</div></div></div>
-<p class="foot">ATR आधारित अंदाजे पातळ्या. निश्चित ट्रेड सिग्नल किंवा नफ्याची हमी नाही.</p></section>
-<section class="card"><b>Multi-timeframe Analysis</b><ul id="checks"><li>Loading…</li></ul></section>
-<section class="card"><b>News & Market Sentiment</b><p class="muted">या आवृत्तीत live news provider जोडलेला नाही. News API/RSS जोडल्यावरच news alerts उपलब्ध होतील.</p></section>
-<section class="card"><div class="row"><b>Refresh interval</b><b class="good">60 seconds</b></div><p class="foot">App उघडे असताना दर 1 मिनिटाने refresh. Background alerts अजून उपलब्ध नाहीत.</p></section>
-<p class="foot">फक्त सार्वजनिक market data. कोणतेही ऑर्डर प्लेसिंग नाही, API keys नाहीत. Futures trading मध्ये मोठा धोका असतो. स्वतःची पुष्टी आणि risk limits वापरा.</p>
+<div><div class="label">Stop Loss</div><div id="sl" class="value">--</div></div>
+<div><div class="label">TP1 · 1R</div><div id="tp1" class="value">--</div></div>
+<div><div class="label">TP2 · 2R</div><div id="tp2" class="value">--</div></div>
+<div><div class="label">TP3 · 3R</div><div id="tp3" class="value">--</div></div>
+<div><div class="label">Risk : Reward</div><div id="rr" class="value">--</div></div>
+</div>
+<div class="foot">SL = 1.5 × ATR; TP1/2/3 = 1R/2R/3R. WAIT bias असल्यास levels लपवले जातील.</div>
+</section>
+<section class="card">
+<b>Risk Calculator</b>
+<div class="grid">
+<div><label class="label">Account balance (USDT)</label><input id="balance" type="number" value="1000"></div>
+<div><label class="label">Risk % (max 5)</label><input id="riskPct" type="number" value="1" step=".1"></div>
+<div><label class="label">Entry price</label><input id="riskEntry" type="number" placeholder="Entry"></div>
+<div><label class="label">Stop-loss price</label><input id="riskStop" type="number" placeholder="Stop"></div>
+</div>
+<button style="width:100%;margin-top:10px" onclick="calcRisk()">Calculate quantity</button>
+<div class="grid" style="margin-top:8px">
+<div><div class="label">Risk amount</div><div id="riskAmt" class="value">--</div></div>
+<div><div class="label">Quantity</div><div id="qty" class="value">--</div></div>
+<div><div class="label">Notional</div><div id="notional" class="value">--</div></div>
+</div>
+<p class="foot">Quantity = risk amount ÷ |entry − SL|. Fees, slippage, funding, leverage यात समाविष्ट नाहीत.</p>
+</section>
+<section class="card">
+<b>5. News Intelligence · Sentiment</b>
+<div class="row"><span class="pill">CoinDesk RSS headlines</span><button onclick="loadNews()">Refresh news</button></div>
+<div id="newsSentiment" class="value warn">Loading headlines…</div>
+<div id="newsList" class="muted">News loading…</div>
+<p class="foot">Sentiment हा headline keyword आधारित अंदाज आहे; पूर्ण बातमीचे विश्लेषण नाही.</p>
+</section>
+<section class="card">
+<b>Multi-timeframe confirmation</b>
+<ul id="checks"><li>Loading…</li></ul>
+</section>
+<section class="card">
+<span class="pill">Auto refresh: 60 sec</span>
+<p class="foot">पेज उघडे असताना market data refresh होतो. Background notifications नाहीत. कोणतेही order placement नाही.</p>
+</section>
+<p class="foot">Rule-based heuristic dashboard; backtested किंवा guaranteed नाही. मी आर्थिक सल्लागार नाही. Crypto Futures मध्ये मोठा धोका आहे. FOMO टाळा; WAIT हा वैध निर्णय आहे.</p>
 </main>
 <script>
-const fapi='https://fapi.binance.com/fapi/v1';
-const knownMap={bitcoin:'BTCUSDT',ethereum:'ETHUSDT',tether:'',binancecoin:'BNBUSDT',ripple:'XRPUSDT',solana:'SOLUSDT','usd-coin':'',tron:'TRXUSDT',dogecoin:'DOGEUSDT',cardano:'ADAUSDT','bitcoin-cash':'BCHUSDT',chainlink:'LINKUSDT',zcash:'ZECUSDT'};
-let selected={id:'zcash',symbol:'ZEC',name:'Zcash',pair:'ZECUSDT'},available=new Map();
-const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:8});
+const API='https://fapi.binance.com/fapi/v1';
+const known={bitcoin:'BTCUSDT',ethereum:'ETHUSDT',binancecoin:'BNBUSDT',ripple:'XRPUSDT',solana:'SOLUSDT',tron:'TRXUSDT',dogecoin:'DOGEUSDT',cardano:'ADAUSDT','bitcoin-cash':'BCHUSDT',chainlink:'LINKUSDT',zcash:'ZECUSDT'};
+let selected={id:'zcash',symbol:'ZEC',name:'Zcash',pair:'ZECUSDT'},tickers=new Map(),busy=false;
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:8});
 async function get(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-async function loadTop(){
- const el=document.getElementById('coins');el.textContent='Loading market-cap list…';
- try{
-  const [top,tickers]=await Promise.all([
-   get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false'),
-   get(fapi+'/ticker/24hr')
-  ]);
-  available=new Map(tickers.map(t=>[t.symbol,t]));
-  const items=top.map(c=>({id:c.id,symbol:c.symbol.toUpperCase(),name:c.name,pair:knownMap[c.id]||c.symbol.toUpperCase()+'USDT'}))
-    .filter(c=>c.pair && available.has(c.pair));
-  if(!items.some(x=>x.pair==='ZECUSDT'))items.push({id:'zcash',symbol:'ZEC',name:'Zcash',pair:'ZECUSDT'});
-  el.innerHTML='';
-  items.forEach(c=>{
-   const t=available.get(c.pair),b=document.createElement('button');b.className='coin'+(selected.pair===c.pair?' active':'');
-   b.innerHTML='<b>'+c.symbol+' · '+c.name+'</b><small>'+(t?'$'+fmt(t.lastPrice)+' · '+Number(t.priceChangePercent).toFixed(2)+'%':'Market data unavailable')+'</small>';
-   b.onclick=()=>{selected=c;renderCoins(items);refreshAnalysis()};el.appendChild(b);
-  });
-  renderCoins(items);
- }catch(e){el.textContent='Top 10 ranking unavailable: '+e.message+'. ZEC analysis can still be attempted.';available=new Map()}
-}
-function renderCoins(items){const el=document.getElementById('coins');el.innerHTML='';items.forEach(c=>{const t=available.get(c.pair),b=document.createElement('button');b.className='coin'+(selected.pair===c.pair?' active':'');b.innerHTML='<b>'+c.symbol+' · '+c.name+'</b><small>'+(t?'$'+fmt(t.lastPrice)+' · '+Number(t.priceChangePercent).toFixed(2)+'%':'No Binance Futures pair')+'</small>';b.onclick=()=>{selected=c;renderCoins(items);refreshAnalysis()};el.appendChild(b)})}
 function ema(a,p){if(a.length<p)return NaN;let k=2/(p+1),v=a.slice(0,p).reduce((x,y)=>x+y,0)/p;for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
 function rsi(a,p=14){if(a.length<p+1)return NaN;let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
 function atr(k,p=14){let tr=[];for(let i=1;i<k.length;i++){let h=+k[i][2],lo=+k[i][3],pc=+k[i-1][4];tr.push(Math.max(h-lo,Math.abs(h-pc),Math.abs(lo-pc)))}return tr.slice(-p).reduce((a,b)=>a+b,0)/p}
-async function refreshAnalysis(){
- const status=document.getElementById('status');status.textContent='Updating…';status.className='warn';
- try{
-  const pair=selected.pair;
-  const [t,k1,k15,k5]=await Promise.all([
-   get(fapi+'/ticker/24hr?symbol='+pair),get(fapi+'/klines?symbol='+pair+'&interval=1h&limit=220'),
-   get(fapi+'/klines?symbol='+pair+'&interval=15m&limit=100'),get(fapi+'/klines?symbol='+pair+'&interval=5m&limit=100')]);
-  const px=+t.lastPrice,ch=+t.priceChangePercent,c1=k1.map(x=>+x[4]),c15=k15.map(x=>+x[4]),c5=k5.map(x=>+x[4]),e50=ema(c1,50),e200=ema(c1,200),rv=rsi(c15),a=atr(k15);
-  document.getElementById('selectedName').textContent=selected.name.toUpperCase()+' / USDT · LIVE PRICE';
-  document.getElementById('price').textContent='$'+fmt(px);
-  const ce=document.getElementById('change');ce.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'% · 24h';ce.className=ch>=0?'good':'bad';
-  document.getElementById('volume').textContent=fmt(+t.volume);
-  document.getElementById('rsi').textContent=rv.toFixed(1);
-  document.getElementById('ema').textContent=fmt(e50)+' / '+fmt(e200);
-  const trend=e50>e200?'bull':'bear',momentum=rv>52?'bull':rv<48?'bear':'neutral',mid=c15.at(-1)>ema(c15,20)?'bull':'bear',short=c5.at(-1)>ema(c5,20)?'bull':'bear';
-  let sig='WAIT',why='Timeframes पूर्णपणे जुळत नाहीत. ट्रेडची घाई करू नका.';
-  if(trend==='bull'&&momentum==='bull'&&mid==='bull'&&short==='bull'){sig='BUY BIAS';why='1H, 15M आणि 5M bullish आहेत. Pullback/retest confirmation ची वाट पाहा.'}
-  if(trend==='bear'&&momentum==='bear'&&mid==='bear'&&short==='bear'){sig='SELL BIAS';why='1H, 15M आणि 5M bearish आहेत. Retest confirmation ची वाट पाहा.'}
-  const s=document.getElementById('signal');s.textContent=sig;s.className='value '+(sig==='BUY BIAS'?'good':sig==='SELL BIAS'?'bad':'warn');document.getElementById('reason').textContent=why;
-  const dir=sig==='BUY BIAS'?1:sig==='SELL BIAS'?-1:0;
-  document.getElementById('entry').textContent=dir?'$'+fmt(px):'WAIT';document.getElementById('sl').textContent=dir?'$'+fmt(px-dir*1.5*a):'--';
-  document.getElementById('tp1').textContent=dir?'$'+fmt(px+dir*2*a):'--';document.getElementById('tp2').textContent=dir?'$'+fmt(px+dir*3*a):'--';
-  document.getElementById('checks').innerHTML=['1H EMA50/200 trend: '+trend.toUpperCase(),'15M RSI: '+rv.toFixed(1)+' ('+momentum.toUpperCase()+')','15M EMA20 direction: '+mid.toUpperCase(),'5M EMA20 direction: '+short.toUpperCase(),'15M ATR: '+fmt(a)].map(x=>'<li>'+x+'</li>').join('');
-  document.getElementById('updated').textContent='Updated '+new Date().toLocaleTimeString();status.textContent='Connected';status.className='good';
- }catch(e){status.textContent='Data error';status.className='bad';document.getElementById('reason').textContent=e.message+' · Internet/API तपासा.'}
-}
-loadTop().then(refreshAnalysis);setInterval(()=>{loadTop();refreshAnalysis()},60000);
-</script></body></html>
+function renderCoins(items){$('coins').innerHTML='';items.forEach(c=>{let t=tickers.get(c.pair),b=document.createElement('button');b.className='coin'+(selected.pair===c.pair?' active':'');b.innerHTML='<b>'+c.symbol+' · '+c.name+'</b><small>'+(t?'$'+fmt(t.lastPrice)+' · '+(+t.priceChangePercent).toFixed(2)+'%':'No Futures pair')+'</small>';b.onclick=()=>{selected=c;renderCoins(items);refresh()};$('coins').appendChild(b)})}
+async function loadTop(){try{let [top,ts]=await Promise.all([get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false'),get(API+'/ticker/24hr')]);tickers=new Map(ts.map(t=>[t.symbol,t]));let items=top.map(c=>({id:c.id,symbol:c.symbol.toUpperCase(),name:c.name,pair:known[c.id]||c.symbol.toUpperCase()+'USDT'})).filter(c=>tickers.has(c.pair));if(!items.some(c=>c.pair==='ZECUSDT'))items.push({id:'zcash',symbol:'ZEC',name:'Zcash',pair:'ZECUSDT'});renderCoins(items)}catch(e){$('coins').textContent='Coin list unavailable; selected pair may still load.'}}
+function pivots(candles){let highs=[],lows=[];for(let i=2;i<candles.length-2;i++){let h=+candles[i][2],l=+candles[i][3];if(h>Math.max(+candles[i-1][2],+candles[i-2][2],+candles[i+1][2],+candles[i+2][2]))highs.push(h);if(l<Math.min(+candles[i-1][3],+candles[i-2][3],+candles[i+1][3],+candles[i+2][3]))lows.push(l)}return {highs,lows}}
+async function refresh(){if(busy)return;busy=true;$('status').textContent='Updating…';try{
+let p=selected.pair,[t,k1,k15,k5]=await Promise.all([get(API+'/ticker/24hr?symbol='+p),get(API+'/klines?symbol='+p+'&interval=1h&limit=220'),get(API+'/klines?symbol='+p+'&interval=15m&limit=110'),get(API+'/klines?symbol='+p+'&interval=5m&limit=100')]);
+let price=+t.lastPrice,one=k1.slice(0,-1).map(x=>+x[4]),closed=k15.slice(0,-1),fif=closed.map(x=>+x[4]),five=k5.slice(0,-1).map(x=>+x[4]),e50=ema(one,50),e200=ema(one,200),rv=rsi(fif),a=atr(closed);
+$('marketName').textContent=selected.name.toUpperCase()+' / USDT · LIVE';$('price').textContent='$'+fmt(price);$('vol24').textContent=fmt(+t.volume);$('rsi').textContent=rv.toFixed(1);$('ema').textContent=fmt(e50)+' / '+fmt(e200);let ch=+t.priceChangePercent;$('change').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'% · 24h';$('change').className=ch>=0?'good':'bad';
+let trend=e50>e200?'bull':'bear',mom=rv>52?'bull':rv<48?'bear':'neutral',m15=fif.at(-1)>ema(fif,20)?'bull':'bear',m5=five.at(-1)>ema(five,20)?'bull':'bear';let bias='WAIT',why='Timeframes पूर्ण जुळत नाहीत. Confirmation येईपर्यंत थांबा.';if([trend,mom,m15,m5].every(x=>x==='bull')){bias='BUY BIAS';why='सर्व timeframe bullish; pullback आणि volume confirmation आवश्यक.'}if([trend,mom,m15,m5].every(x=>x==='bear')){bias='SELL BIAS';why='सर्व timeframe bearish; retest आणि volume confirmation आवश्यक.'}
+$('signal').textContent=bias;$('signal').className='value '+(bias==='BUY BIAS'?'good':bias==='SELL BIAS'?'bad':'warn');$('reason').textContent=why;
+let vNow=+closed.at(-1)[5],vAvg=closed.slice(-21,-1).reduce((s,x)=>s+(+x[5]),0)/20,vr=vAvg?vNow/vAvg:0;$('vNow').textContent=fmt(vNow);$('vAvg').textContent=fmt(vAvg);$('vResult').textContent=vr>=1.5?'VOLUME SPIKE '+vr.toFixed(2)+'x · Candle close direction तपासा.':'No major spike · '+vr.toFixed(2)+'x average.';
+let {highs,lows}=pivots(closed.slice(-82,-1)),recentHigh=highs.at(-1)||Math.max(...closed.slice(-21,-1).map(x=>+x[2])),recentLow=lows.at(-1)||Math.min(...closed.slice(-21,-1).map(x=>+x[3]));$('swingHigh').textContent='$'+fmt(recentHigh);$('swingLow').textContent='$'+fmt(recentLow);
+let c=closed.at(-1),hi=+c[2],lo=+c[3],cl=+c[4],op=+c[1],range=Math.max(hi-lo,1e-12),upper=(hi-Math.max(op,cl))/range,lower=(Math.min(op,cl)-lo)/range;
+let sweep='WAIT · No clear sweep',detail='अलीकडील swing level च्या पलीकडे wick आणि पुन्हा आत close होण्याची स्पष्ट खूण नाही.';
+if(hi>recentHigh&&cl<recentHigh&&upper>.35){sweep='POSSIBLE BUY-SIDE LIQUIDITY SWEEP';detail='किंमत recent swing high वर गेली पण खाली close झाली; bearish rejection शक्यता.'}
+else if(lo<recentLow&&cl>recentLow&&lower>.35){sweep='POSSIBLE SELL-SIDE LIQUIDITY SWEEP';detail='किंमत recent swing low खाली गेली पण वर close झाली; bullish rejection शक्यता.'}
+else if(cl>recentHigh){sweep='BREAKOUT ABOVE SWING HIGH';detail='Close swing high वर आहे; पुढील retest आणि volume पाहा.'}
+else if(cl<recentLow){sweep='BREAKDOWN BELOW SWING LOW';detail='Close swing low खाली आहे; पुढील retest आणि volume पाहा.'}
+$('liquidity').textContent=sweep;$('liqExplain').textContent=detail;
+let supports=lows.filter(x=>x<price),resists=highs.filter(x=>x>price);let sup=supports.length?Math.max(...supports):Math.min(...closed.slice(-50).map(x=>+x[3])),res=resists.length?Math.min(...resists):Math.max(...closed.slice(-50).map(x=>+x[2]));$('support').textContent='$'+fmt(sup);$('resistance').textContent='$'+fmt(res);
+let dir=bias==='BUY BIAS'?1:bias==='SELL BIAS'?-1:0,unit=1.5*a;$('entry').textContent=dir?'$'+fmt(price):'WAIT';$('sl').textContent=dir?'$'+fmt(price-dir*unit):'--';$('tp1').textContent=dir?'$'+fmt(price+dir*unit):'--';$('tp2').textContent=dir?'$'+fmt(price+dir*2*unit):'--';$('tp3').textContent=dir?'$'+fmt(price+dir*3*unit):'--';$('rr').textContent=dir?'1 : 1 / 1 : 2 / 1 : 3':'--';
+$('checks').innerHTML=['1H EMA50/200: '+trend.toUpperCase(),'15M RSI '+rv.toFixed(1)+' · '+mom.toUpperCase(),'15M EMA20: '+m15.toUpperCase(),'5M EMA20: '+m5.toUpperCase(),'15M Volume: '+vr.toFixed(2)+'x average','Liquidity: '+sweep].map(x=>'<li>'+x+'</li>').join('');
+$('updated').textContent='Updated '+new Date().toLocaleTimeString();$('status').textContent='Connected';$('status').className='good';
+}catch(e){$('status').textContent='Data error';$('status').className='bad';$('reason').textContent=e.message+' · Internet/API तपासा.'}finally{busy=false}}
+function calcRisk(){let b=+$('balance').value,p=+$('riskPct').value,e=+$('riskEntry').value,s=+$('riskStop').value;if(!(b>0&&p>0&&p<=5&&e>0&&s>0&&e!==s)){alert('Balance, 0–5% risk, Entry आणि SL योग्य भरा.');return}let risk=b*p/100,q=risk/Math.abs(e-s);$('riskAmt').textContent='$'+fmt(risk);$('qty').textContent=fmt(q);$('notional').textContent='$'+fmt(q*e)}
+function scoreNews(title){let t=title.toLowerCase(),pos=['surge','rally','approval','approved','adoption','inflow','bullish','breakout','partnership','launch','record high','etf inflow','upgrade'],neg=['crash','hack','exploit','lawsuit','ban','outflow','bearish','liquidation','investigation','sec sues','bankruptcy','breach'];let p=pos.filter(w=>t.includes(w)).length,n=neg.filter(w=>t.includes(w)).length;return p>n?'positive':n>p?'negative':'neutral'}
+async function loadNews(){$('newsSentiment').textContent='Fetching RSS headlines…';$('newsList').textContent='Loading…';try{
+let rss='https://www.coindesk.com/arc/outboundfeeds/rss/',u='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss),data=await get(u),items=(data.items||[]).slice(0,8);if(!items.length)throw Error('No RSS items');
+let scores=items.map(x=>scoreNews(x.title)),p=scores.filter(x=>x==='positive').length,n=scores.filter(x=>x==='negative').length,label=p>n?'Mild positive headlines':n>p?'Mild negative headlines':'Mixed / neutral headlines';$('newsSentiment').textContent=label+' · '+items.length+' headlines';$('newsSentiment').className='value '+(p>n?'good':n>p?'bad':'warn');
+$('newsList').innerHTML=items.map((x,i)=>'<div class="newsitem"><a href="'+x.link+'" target="_blank" rel="noopener">'+x.title+'</a><div class="foot">'+scores[i].toUpperCase()+' · '+(x.pubDate||'')+'</div></div>').join('');
+}catch(e){$('newsSentiment').textContent='NEWS FEED UNAVAILABLE';$('newsSentiment').className='value warn';$('newsList').textContent='RSS proxy/network unavailable. Headlines बनवून दाखवलेले नाहीत.'}}
+loadTop().then(refresh);loadNews();setInterval(()=>{loadTop();refresh()},60000);
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
