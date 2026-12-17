@@ -46,7 +46,7 @@ ul{padding-left:19px;margin-bottom:0}li{margin:7px 0}.foot{font-size:12px;line-h
 const fapi='https://fapi.binance.com/fapi/v1';
 const knownMap={bitcoin:'BTCUSDT',ethereum:'ETHUSDT',tether:'',binancecoin:'BNBUSDT',ripple:'XRPUSDT',solana:'SOLUSDT','usd-coin':'',tron:'TRXUSDT',dogecoin:'DOGEUSDT',cardano:'ADAUSDT','bitcoin-cash':'BCHUSDT',chainlink:'LINKUSDT',zcash:'ZECUSDT'};
 let selected={id:'zcash',symbol:'ZEC',name:'Zcash',pair:'ZECUSDT'},available=new Map();
-const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:5});
+const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:8});
 async function get(url){const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function loadTop(){
  const el=document.getElementById('coins');el.textContent='Loading market-cap list…';
